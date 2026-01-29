@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Snake Game</title>
+<style>
+body {
+ margin:0;
+ background:#000;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ height:100vh;
+}
+canvas {
+ background:#111;
+}
+</style>
+</head>
+<body>
+<canvas id="game" width="320" height="320"></canvas>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+let snake = [{x:160,y:160}];
+let dx = 10, dy = 0;
+let food = {x:100,y:100};
+
+function draw(){
+ ctx.clearRect(0,0,320,320);
+
+ ctx.fillStyle="red";
+ ctx.fillRect(food.x,food.y,10,10);
+
+ ctx.fillStyle="lime";
+ snake.forEach(p=>ctx.fillRect(p.x,p.y,10,10));
+
+ let head={x:snake[0].x+dx,y:snake[0].y+dy};
+
+ if(head.x<0||head.y<0||head.x>=320||head.y>=320||
+    snake.some(p=>p.x===head.x&&p.y===head.y)){
+   snake=[{x:160,y:160}];
+   dx=10; dy=0;
+   return;
+ }
+
+ snake.unshift(head);
+
+ if(head.x===food.x&&head.y===food.y){
+   food={
+    x:Math.floor(Math.random()*32)*10,
+    y:Math.floor(Math.random()*32)*10
+   };
+ } else snake.pop();
+}
+
+setInterval(draw,120);
+
+// điều khiển vuốt
+let sx, sy;
+c.addEventListener("touchstart",e=>{
+ sx=e.touches[0].clientX;
+ sy=e.touches[0].clientY;
+});
+c.addEventListener("touchend",e=>{
+ let ex=e.changedTouches[0].clientX-sx;
+ let ey=e.changedTouches[0].clientY-sy;
+ if(Math.abs(ex)>Math.abs(ey)){
+  dx=ex>0?10:-10; dy=0;
+ } else {
+  dy=ey>0?10:-10; dx=0;
+ }
+});
+</script>
+</body>
+</html>
